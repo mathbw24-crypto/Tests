@@ -1,1 +1,152 @@
 
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Live Dashboard</title>
+  <style>
+    body{
+      margin:0;
+      font-family:Arial,Helvetica,sans-serif;
+      background:#08111d;
+      color:#eaf2ff;
+    }
+    .wrap{
+      max-width:900px;
+      margin:0 auto;
+      padding:16px;
+    }
+    h1{margin:0 0 12px;font-size:28px}
+    .sub{color:#9cb0cf;font-size:14px;margin-bottom:16px}
+    .grid{
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
+      gap:12px;
+    }
+    .card{
+      background:#101a2b;
+      border:1px solid #22324d;
+      border-radius:16px;
+      padding:16px;
+    }
+    .label{
+      color:#9cb0cf;
+      font-size:12px;
+      text-transform:uppercase;
+      letter-spacing:.08em;
+      margin-bottom:8px;
+    }
+    .big{
+      font-size:32px;
+      font-weight:700;
+    }
+    .small{color:#9cb0cf;font-size:13px;margin-top:6px}
+    .section{
+      margin-top:18px;
+      font-size:20px;
+    }
+    .match{
+      margin-top:10px;
+      background:#121f33;
+      border:1px solid #22324d;
+      border-radius:14px;
+      padding:14px;
+    }
+    .row{
+      display:flex;
+      justify-content:space-between;
+      gap:10px;
+      align-items:center;
+      margin-top:8px;
+    }
+    .score{
+      font-size:22px;
+      font-weight:700;
+      color:#5eead4;
+    }
+    button{
+      margin-top:14px;
+      width:100%;
+      border:0;
+      border-radius:12px;
+      background:#5eead4;
+      color:#061018;
+      font-weight:700;
+      padding:12px;
+    }
+    a{color:#5eead4}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Live Dashboard</h1>
+    <div class="sub">Works on phone, free to host, made for Leeds.</div>
+
+    <div class="grid">
+      <div class="card">
+        <div class="label">Time</div>
+        <div id="time" class="big">Loading...</div>
+        <div class="small" id="date"></div>
+      </div>
+
+      <div class="card">
+        <div class="label">Weather</div>
+        <div id="weather" class="big">Loading...</div>
+        <div class="small" id="weatherText"></div>
+      </div>
+
+      <div class="card">
+        <div class="label">Football</div>
+        <div class="big">Demo</div>
+        <div class="small">Add a free football API later.</div>
+      </div>
+
+      <div class="card">
+        <div class="label">Darts</div>
+        <div class="big">Demo</div>
+        <div class="small">Add a free darts API later.</div>
+      </div>
+    </div>
+
+    <h2 class="section">Football</h2>
+    <div class="match">
+      <div class="row"><strong>Team A</strong><span>Live</span></div>
+      <div class="row"><span>Team B</span><span class="score">1 - 0</span></div>
+      <div class="small">Replace this with live data when you choose an API.</div>
+    </div>
+
+    <h2 class="section">Darts</h2>
+    <div class="match">
+      <div class="row"><strong>Player 1</strong><span>Live</span></div>
+      <div class="row"><span>Player 2</span><span class="score">3 - 2</span></div>
+      <div class="small">Replace this with live darts data when you choose an API.</div>
+    </div>
+
+    <button onclick="refreshAll()">Refresh</button>
+  </div>
+
+  <script>
+    async function refreshAll() {
+      const now = new Date();
+      document.getElementById('time').textContent =
+        now.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+      document.getElementById('date').textContent =
+        now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+
+      const lat = 53.8008;
+      const lon = -1.5491;
+      const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code&timezone=Europe/London`;
+      const res = await fetch(url);
+      const data = await res.json();
+      document.getElementById('weather').textContent =
+        Math.round(data.current.temperature_2m) + '°C';
+      document.getElementById('weatherText').textContent =
+        'Weather code: ' + data.current.weather_code;
+    }
+
+    refreshAll();
+    setInterval(refreshAll, 60000);
+  </script>
+</body>
+</html>
